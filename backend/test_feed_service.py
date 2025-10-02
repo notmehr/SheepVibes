@@ -1,5 +1,6 @@
 import pytest
 import datetime
+from datetime import timezone
 import time
 from unittest.mock import MagicMock, patch, call, ANY
 from sqlalchemy.exc import IntegrityError
@@ -14,25 +15,25 @@ def test_parse_published_time_with_parsed_struct():
     entry = MagicMock()
     parsed_time_struct = time.struct_time((2024, 4, 20, 10, 30, 0, 5, 111, 0))
     entry.published_parsed = parsed_time_struct
-    expected_datetime = datetime.datetime(2024, 4, 20, 10, 30, 0)
+    expected_datetime = datetime.datetime(2024, 4, 20, 10, 30, 0, tzinfo=timezone.utc)
     assert parse_published_time(entry) == expected_datetime
 
 def test_parse_published_time_with_published_field():
     entry = MagicMock()
     entry.published_parsed = None
     entry.published = "Sat, 20 Apr 2024 11:00:00 GMT"
-    expected_datetime = datetime.datetime(2024, 4, 20, 11, 0, 0)
+    expected_datetime = datetime.datetime(2024, 4, 20, 11, 0, 0, tzinfo=timezone.utc)
     parsed_dt = parse_published_time(entry)
-    assert parsed_dt.replace(tzinfo=None) == expected_datetime
+    assert parsed_dt == expected_datetime
 
 def test_parse_published_time_with_updated_field():
     entry = MagicMock()
     entry.published_parsed = None
     del entry.published
     entry.updated = "2024-04-20T12:30:45Z"
-    expected_datetime = datetime.datetime(2024, 4, 20, 12, 30, 45)
+    expected_datetime = datetime.datetime(2024, 4, 20, 12, 30, 45, tzinfo=timezone.utc)
     parsed_dt = parse_published_time(entry)
-    assert parsed_dt.replace(tzinfo=None) == expected_datetime
+    assert parsed_dt == expected_datetime
 
 def test_parse_published_time_no_valid_field():
     entry = MagicMock()
